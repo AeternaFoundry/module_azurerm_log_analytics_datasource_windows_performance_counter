@@ -55,6 +55,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.log_analytics_datasource_windows_performance_counters : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_datasource_windows_performance_counters : (
+        (can(regex("^[A-Za-z0-9][A-Za-z0-9-]+[A-Za-z0-9]$", v.workspace_name))) && (length(v.workspace_name) >= 4 && length(v.workspace_name) <= 63)
+      )
+    ])
+    error_message = "all of: can only contain alphabet, number, and '-' character, and cannot use '-' as the start and end of the name; must be between 4 and 63 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_datasource_windows_performance_counters : (
         length(v.counter_name) > 0
       )
     ])
@@ -71,11 +87,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.log_analytics_datasource_windows_performance_counters : (
+        v.interval_seconds >= 10 && v.interval_seconds <= 2147483647
+      )
+    ])
+    error_message = "must be between 10 and 2147483647"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_datasource_windows_performance_counters : (
         length(v.object_name) > 0
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
